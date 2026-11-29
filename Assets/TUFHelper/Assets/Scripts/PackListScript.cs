@@ -40,10 +40,26 @@ public class PackListViewModel
 
 public class PackListScript : MonoBehaviour
 {
+    private struct SpawnedPackEntry
+    {
+        public RectTransform Rect;
+        public PackPrefabScript Script;
+        public int Row;
+    }
+
+    private const int Columns = 3;
+    private const float WidthPack = 332f;
+    private const float HeightPack = 240f;
+    private const float SpacingX = 20f;
+    private const float SpacingY = 40f;
+    private const float StartX = 50f;
+    private const float StartY = -20f;
+
     private CancellationTokenSource requestCancelToken;
     private CancellationTokenSource imageCancelToken;
     private bool isLoading = false;
     private ScrollRect cachedScrollRect;
+    private readonly List<SpawnedPackEntry> spawnedEntries = new();
 
     public GameObject packPrefab, packsParent, verticalScroll, packView, loadingIcon;
     public PackTreeUIController packTreeController;
@@ -72,6 +88,10 @@ public class PackListScript : MonoBehaviour
         if (verticalScroll != null)
         {
             cachedScrollRect = verticalScroll.GetComponent<ScrollRect>();
+            if (cachedScrollRect != null)
+            {
+                cachedScrollRect.onValueChanged.AddListener(OnScrollChanged);
+            }
         }
     }
 
@@ -105,6 +125,7 @@ public class PackListScript : MonoBehaviour
         UITransition.Show(loadingIcon);
 
         imageCancelToken?.Cancel();
+        imageCancelToken?.Dispose();
         imageCancelToken = new CancellationTokenSource();
 
         string url = "https://api.tuforums.com/v2/database/levels/packs/" + id;
@@ -134,7 +155,6 @@ public class PackListScript : MonoBehaviour
         PackRootJson json = JsonConvert.DeserializeObject<PackRootJson>(answer);
         if (json == null) return;
 
-        // Build tree and automatically expand/scroll to the targeted level ID
         packTreeController.BuildTree(json.Items, id, autoSelectLevelId: selectLevelId);
 
         packInfo_name.text = json.Name;
@@ -214,18 +234,68 @@ public class PackListScript : MonoBehaviour
 
         if (cachedScrollRect.verticalNormalizedPosition <= 0.01f)
         {
-            WebRequest.Offset = GetPackPrefabScripts().Length;
+            WebRequest.Offset = ViewModel.PackPrefabScripts.Count;
             _ = UpdatePackListAsync();
+        }
+    }
+
+    private void OnScrollChanged(Vector2 normalizedPos)
+    {
+        UpdateVirtualization(normalizedPos);
+    }
+
+    private void UpdateVirtualization(Vector2 normalizedPos)
+    {
+        if (spawnedEntries.Count == 0 || cachedScrollRect == null) return;
+
+        RectTransform content = cachedScrollRect.content;
+        RectTransform viewport = cachedScrollRect.viewport;
+
+        if (content == null || viewport == null) return;
+
+        float contentHeight = content.rect.height;
+        float viewportHeight = viewport.rect.height;
+        float scrollableHeight = Mathf.Max(0f, contentHeight - viewportHeight);
+
+        float scrollTop = (1f - normalizedPos.y) * scrollableHeight;
+
+        float rowStep = HeightPack + SpacingY;
+        float buffer = rowStep * 1.5f;
+
+        float minY = scrollTop - buffer;
+        float maxY = scrollTop + viewportHeight + buffer;
+
+        for (int i = 0; i < spawnedEntries.Count; i++)
+        {
+            SpawnedPackEntry entry = spawnedEntries[i];
+            if (entry.Rect == null) continue;
+
+            float itemTop = -entry.Rect.anchoredPosition.y;
+            float itemBottom = itemTop + HeightPack;
+
+            bool isVisible = itemBottom >= minY && itemTop <= maxY;
+            if (entry.Rect.gameObject.activeSelf != isVisible)
+            {
+                entry.Rect.gameObject.SetActive(isVisible);
+            }
         }
     }
 
     private void ViewModel_Cleared()
     {
+        spawnedEntries.Clear();
+
         for (int i = packsParent.transform.childCount - 1; i >= 0; i--)
         {
             Transform child = packsParent.transform.GetChild(i);
             child.SetParent(null);
             Destroy(child.gameObject);
+        }
+
+        RectTransform contentRect = packsParent.GetComponent<RectTransform>();
+        if (contentRect != null)
+        {
+            contentRect.sizeDelta = new Vector2(contentRect.sizeDelta.x, 20f);
         }
 
         if (cachedScrollRect != null)
@@ -236,41 +306,46 @@ public class PackListScript : MonoBehaviour
 
     private void ViewModel_AddedRange(PackListElementJson[] scripts)
     {
-        int currentTotalCount = packsParent.transform.childCount;
-
-        float widthPack = 332;
-        float heightPack = 240;
-        float spacingX = 20f;
-        float spacingY = 40f;
-        float startX = 50f;
-        float startY = -20f;
+        int currentTotalCount = spawnedEntries.Count;
 
         foreach (var pack in scripts)
         {
-            GameObject gameObject = Instantiate(packPrefab);
+            GameObject obj = Instantiate(packPrefab);
 
-            RectTransform rect = gameObject.GetComponent<RectTransform>();
+            RectTransform rect = obj.GetComponent<RectTransform>();
             rect.SetParent(packsParent.transform, false);
 
-            PackPrefabScript pps = gameObject.GetComponent<PackPrefabScript>();
+            PackPrefabScript pps = obj.GetComponent<PackPrefabScript>();
             pps.SetPackInfo(pack);
 
-            int column = currentTotalCount % 3;
-            int row = currentTotalCount / 3;
+            int column = currentTotalCount % Columns;
+            int row = currentTotalCount / Columns;
 
-            float posX = startX + (column * (widthPack + spacingX));
-            float posY = startY - (row * (heightPack + spacingY));
+            float posX = StartX + (column * (WidthPack + SpacingX));
+            float posY = StartY - (row * (HeightPack + SpacingY));
 
             rect.anchoredPosition = new Vector2(posX, posY);
+
+            spawnedEntries.Add(new SpawnedPackEntry
+            {
+                Rect = rect,
+                Script = pps,
+                Row = row
+            });
 
             currentTotalCount++;
         }
 
-        int totalRows = Mathf.CeilToInt(currentTotalCount / 3f);
+        int totalRows = Mathf.CeilToInt(currentTotalCount / (float)Columns);
         RectTransform contentRect = packsParent.GetComponent<RectTransform>();
+        if (contentRect != null)
+        {
+            float totalHeight = 20f + (totalRows * (HeightPack + SpacingY));
+            contentRect.sizeDelta = new Vector2(contentRect.sizeDelta.x, totalHeight);
+        }
 
-        float totalHeight = 20f + (totalRows * (heightPack + spacingY));
-        contentRect.sizeDelta = new Vector2(contentRect.sizeDelta.x, totalHeight);
+        Vector2 currentScroll = cachedScrollRect != null ? cachedScrollRect.normalizedPosition : Vector2.up;
+        UpdateVirtualization(currentScroll);
     }
 
     public async void OnSearchBarEnter(string text)
@@ -311,12 +386,15 @@ public class PackListScript : MonoBehaviour
         isLoading = true;
 
         requestCancelToken?.Cancel();
+        requestCancelToken?.Dispose();
         requestCancelToken = new CancellationTokenSource();
         CancellationToken token = requestCancelToken.Token;
 
         try
         {
             await WebRequest.GetAnswerAsync(token);
+
+            if (token.IsCancellationRequested) return;
 
             if (!string.IsNullOrEmpty(WebRequest.Answer))
             {
@@ -350,16 +428,23 @@ public class PackListScript : MonoBehaviour
 
     public PackPrefabScript[] GetPackPrefabScripts()
     {
-        return packsParent.GetComponentsInChildren<PackPrefabScript>(includeInactive: false);
+        return packsParent.GetComponentsInChildren<PackPrefabScript>(includeInactive: true);
     }
 
     private void OnDestroy()
     {
+        if (cachedScrollRect != null)
+        {
+            cachedScrollRect.onValueChanged.RemoveListener(OnScrollChanged);
+        }
+
         if (searchField != null) searchField.onEndEdit.RemoveListener(OnSearchBarEnter);
         if (sortByDropdown != null) sortByDropdown.onValueChanged.RemoveListener(OnSortByChanged);
         if (sortOrderDropdown != null) sortOrderDropdown.onValueChanged.RemoveListener(OnSortOrderChanged);
 
         requestCancelToken?.Cancel();
+        requestCancelToken?.Dispose();
         imageCancelToken?.Cancel();
+        imageCancelToken?.Dispose();
     }
 }

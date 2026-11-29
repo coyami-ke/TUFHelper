@@ -96,7 +96,11 @@ public class LevelListScript : MonoBehaviour
             TagsFilter = settings.SelectedTags,
         };
 
-        VerticalScrollComponent = verticalScroll.GetComponent<ScrollRect>();
+        VerticalScrollComponent = verticalScroll != null ? verticalScroll.GetComponent<ScrollRect>() : null;
+        if (scrollRect == null)
+        {
+            scrollRect = VerticalScrollComponent;
+        }
 
         ViewModel.Cleared += OnLevelsCleared;
         ViewModel.AddedRange += OnLevelsAdded;
@@ -139,12 +143,15 @@ public class LevelListScript : MonoBehaviour
 
         await UpdateLevelListAsync();
 
-        OnScrollRectChanged(new());
+        Vector2 initialPos = scrollRect != null ? scrollRect.normalizedPosition : Vector2.up;
+        OnScrollRectChanged(initialPos);
     }
     private void OnScrollRectChanged(Vector2 vec)
     {
-        if (cachedPrefabs.Count == 0 || scrollRect.content == null || scrollRect.viewport == null)
+        if (cachedPrefabs.Count == 0)
             return;
+
+        //Main.Logger.Log("scroll");
 
         float contentHeight = scrollRect.content.rect.height;
         float viewportHeight = scrollRect.viewport.rect.height;
@@ -362,12 +369,13 @@ public class LevelListScript : MonoBehaviour
             rect.sizeDelta = new Vector2(0f, ITEM_HEIGHT);
 
             float yPos = -((startingIndex * ITEM_STEP) + (ITEM_HEIGHT * 0.5f));
-            rect.anchoredPosition = new Vector2(0f, yPos);
+            Vector2 targetAnchoredPosition = new Vector2(0f, yPos);
+            rect.anchoredPosition = targetAnchoredPosition;
 
             LevelPrefabScript lps = gameObject.GetComponent<LevelPrefabScript>();
             lps.Init(verticalScroll, levelListParent.transform);
             lps.SetLevelInfo(level, level.Clears);
-            UITransition.AnimateLevelListItem(gameObject, animationIndex, 30f);
+            UITransition.AnimateLevelListItem(gameObject, targetAnchoredPosition, animationIndex, 30f);
 
             cachedPrefabs.Add(lps);
 
@@ -379,7 +387,8 @@ public class LevelListScript : MonoBehaviour
         float totalHeight = (cachedPrefabs.Count + 1) * ITEM_STEP;
         contentRect.sizeDelta = new Vector2(contentRect.sizeDelta.x, totalHeight);
 
-        OnScrollRectChanged(verticalScroll.GetComponent<ScrollRect>().normalizedPosition);
+        Vector2 currentPos = scrollRect != null ? scrollRect.normalizedPosition : Vector2.up;
+        OnScrollRectChanged(currentPos);
     }
 
     public async void Update()

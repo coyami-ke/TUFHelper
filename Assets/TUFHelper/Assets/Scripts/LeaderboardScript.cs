@@ -143,9 +143,9 @@ public class LeaderboardScript : MonoBehaviour
 
             int rank = i + 1;
             var rps = obj.GetComponent<RankPrefabScript>();
+            rect.anchoredPosition = new Vector2(0f, (i * -itemSpacing) - topPadding);
             rps.SetPassInfo(passes[i], level, rank);
 
-            rect.anchoredPosition = new Vector2(0, (i * -itemSpacing) - topPadding);
             cachedPrefabs.Add(rps);
         }
     }
@@ -197,7 +197,7 @@ public class LeaderboardScript : MonoBehaviour
         {
             if (child == null) continue;
 
-            UITransition.AnimateLeaderboardItemOut(child, () =>
+            UITransition.AnimateLeaderboardItemOut(child.gameObject, () =>
             {
                 if (child != null && child.gameObject != null)
                 {

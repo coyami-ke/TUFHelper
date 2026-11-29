@@ -86,7 +86,6 @@ GameObject:
   - component: {fileID: 448600349588484401}
   - component: {fileID: 1343077636029879170}
   - component: {fileID: 3628291147057952528}
-  - component: {fileID: 3223902248113718032}
   m_Layer: 5
   m_Name: ScoreText
   m_TagString: Untagged
@@ -213,26 +212,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &3223902248113718032
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1514484931608225189}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_IgnoreLayout: 0
-  m_MinWidth: -1
-  m_MinHeight: -1
-  m_PreferredWidth: -1
-  m_PreferredHeight: -1
-  m_FlexibleWidth: -1
-  m_FlexibleHeight: -1
-  m_LayoutPriority: 1
 --- !u!1 &1719881038811598519
 GameObject:
   m_ObjectHideFlags: 0
@@ -382,6 +361,7 @@ GameObject:
   - component: {fileID: 66710785618936814}
   - component: {fileID: 7005640286208162245}
   - component: {fileID: 427913662987613321}
+  - component: {fileID: 290062805260262394}
   m_Layer: 5
   m_Name: IngameRankPrefab
   m_TagString: Untagged
@@ -477,6 +457,18 @@ MonoBehaviour:
   B: {fileID: 21300000, guid: 0dca43c551f607e4e8387ed8c8372b25, type: 3}
   C: {fileID: 21300000, guid: 128d5b860a0fe0148b4023f099b18671, type: 3}
   D: {fileID: 21300000, guid: 9f0c41030f551b347a186844c0b59359, type: 3}
+--- !u!225 &290062805260262394
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2657405769457343265}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &5476838430194829340
 GameObject:
   m_ObjectHideFlags: 0
@@ -625,7 +617,6 @@ GameObject:
   - component: {fileID: 258085857325166380}
   - component: {fileID: 5712139389988836927}
   - component: {fileID: 7728319183935291730}
-  - component: {fileID: 8778350530292193881}
   m_Layer: 5
   m_Name: AccuracyText
   m_TagString: Untagged
@@ -752,26 +743,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &8778350530292193881
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7992984829525380938}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_IgnoreLayout: 0
-  m_MinWidth: -1
-  m_MinHeight: -1
-  m_PreferredWidth: -1
-  m_PreferredHeight: -1
-  m_FlexibleWidth: -1
-  m_FlexibleHeight: -1
-  m_LayoutPriority: 1
 --- !u!1 &8898426730655870343
 GameObject:
   m_ObjectHideFlags: 0

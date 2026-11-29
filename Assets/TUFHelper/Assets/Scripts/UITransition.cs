@@ -132,42 +132,42 @@ public static class UITransition
         }
     }
 
-    public static void AnimateLevelListItem(GameObject target, int order, float offsetX)
+    public static void AnimateLevelListItem(GameObject target, Vector2 targetAnchoredPosition, int order, float offsetX)
     {
         if (target == null) return;
         RectTransform rect = target.transform as RectTransform;
         if (rect == null) return;
 
         float delay = Mathf.Min(order * 0.028f, 0.34f);
-        Vector2 finalPosition = rect.anchoredPosition;
-        Vector3 finalScale = rect.localScale;
-        rect.DOKill();
-        rect.anchoredPosition = finalPosition + new Vector2(offsetX, 0f);
+        Vector3 finalScale = Vector3.one;
+
+        rect.DOKill(false);
         rect.localScale = finalScale * 0.992f;
-        rect.DOAnchorPos(finalPosition, 0.26f).SetDelay(delay).SetEase(Ease.OutCubic);
+        rect.anchoredPosition = targetAnchoredPosition + new Vector2(offsetX, 0f);
+
+        rect.DOAnchorPos(targetAnchoredPosition, 0.26f).SetDelay(delay).SetEase(Ease.OutCubic);
         rect.DOScale(finalScale, 0.24f).SetDelay(delay).SetEase(Ease.OutCubic);
 
-        foreach (Graphic graphic in target.GetComponentsInChildren<Graphic>(true))
+        CanvasGroup canvasGroup = target.GetComponent<CanvasGroup>();
+        if (canvasGroup != null)
         {
-            graphic.DOKill();
-            float alpha = graphic.color.a;
-            Color color = graphic.color;
-            color.a = 0f;
-            graphic.color = color;
-            graphic.DOFade(alpha, 0.20f).SetDelay(delay).SetEase(Ease.OutCubic);
+            canvasGroup.DOKill(false);
+            canvasGroup.alpha = 0f;
+            canvasGroup.DOFade(1f, 0.20f).SetDelay(delay).SetEase(Ease.OutCubic);
         }
     }
 
-    public static void AnimateLeaderboardItem(Component target)
+    public static void AnimateLeaderboardItem(GameObject target)
     {
-        if (target == null || target.gameObject == null) return;
+        if (target == null) return;
 
         Transform root = target.transform;
+        CanvasGroup canvasGroup = target.GetComponent<CanvasGroup>();
 
-        root.DOKill(true);
-        foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+        root.DOKill(false);
+        if (canvasGroup != null)
         {
-            child.DOKill(true);
+            canvasGroup.DOKill(false);
         }
 
         int order = Mathf.Abs(root.GetSiblingIndex()) % 50;
@@ -185,6 +185,7 @@ public static class UITransition
             RectTransform rect = root.GetChild(i) as RectTransform;
             if (rect == null) continue;
 
+            rect.DOKill(false);
             Vector2 basePosition = rect.anchoredPosition;
             rect.anchoredPosition = basePosition + new Vector2(30f, 0f);
             rect.DOAnchorPos(basePosition, 0.26f)
@@ -193,25 +194,17 @@ public static class UITransition
                 .SetTarget(rect);
         }
 
-        Graphic[] graphics = target.gameObject.GetComponentsInChildren<Graphic>(true);
-        foreach (Graphic graphic in graphics)
+        if (canvasGroup != null)
         {
-            if (graphic == null) continue;
-
-            float targetAlpha = graphic.color.a > 0.01f ? graphic.color.a : 1.0f;
-
-            Color initialColor = graphic.color;
-            initialColor.a = 0f;
-            graphic.color = initialColor;
-
-            graphic.DOFade(targetAlpha, 0.20f)
+            canvasGroup.alpha = 0f;
+            canvasGroup.DOFade(1f, 0.20f)
                 .SetDelay(delay)
                 .SetEase(Ease.OutCubic)
-                .SetTarget(graphic);
+                .SetTarget(canvasGroup);
         }
     }
 
-    public static void AnimateLeaderboardItemOut(Component target, System.Action onComplete = null)
+    public static void AnimateLeaderboardItemOut(GameObject target, System.Action onComplete = null)
     {
         if (target == null || target.gameObject == null)
         {
@@ -220,18 +213,19 @@ public static class UITransition
         }
 
         Transform root = target.transform;
+        CanvasGroup canvasGroup = target.GetComponent<CanvasGroup>();
 
-        //root.DOKill(true);
-        //foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
-        //{
-        //    child.DOKill(true);
-        //}
+        root.DOKill(false);
+        if (canvasGroup != null)
+        {
+            canvasGroup.DOKill(false);
+        }
 
         int order = Mathf.Abs(root.GetSiblingIndex()) % 50;
         float delay = Mathf.Min(order * 0.015f, 0.18f);
         float duration = 0.16f;
 
-        root.DOScale(root.localScale * 0.95f, duration)
+        root.DOScale(Vector3.one * 0.95f, duration)
             .SetDelay(delay)
             .SetEase(Ease.InCubic)
             .SetTarget(root);
@@ -241,39 +235,25 @@ public static class UITransition
             RectTransform rect = root.GetChild(i) as RectTransform;
             if (rect == null) continue;
 
+            rect.DOKill(false);
             rect.DOAnchorPos(rect.anchoredPosition + new Vector2(-30f, 0f), duration)
                 .SetDelay(delay)
                 .SetEase(Ease.InCubic)
                 .SetTarget(rect);
         }
 
-        Graphic[] graphics = target.gameObject.GetComponentsInChildren<Graphic>(true);
-
-        if (graphics.Length == 0)
+        if (canvasGroup == null)
         {
             DOVirtual.DelayedCall(delay + duration, () => onComplete?.Invoke())
                 .SetTarget(root);
             return;
         }
 
-        int activeTweens = graphics.Length;
-        foreach (Graphic graphic in graphics)
-        {
-            if (graphic == null) continue;
-
-            graphic.DOFade(0f, duration)
-                .SetDelay(delay)
-                .SetEase(Ease.InCubic)
-                .SetTarget(graphic)
-                .OnComplete(() =>
-                {
-                    activeTweens--;
-                    if (activeTweens <= 0)
-                    {
-                        onComplete?.Invoke();
-                    }
-                });
-        }
+        canvasGroup.DOFade(0f, duration)
+            .SetDelay(delay)
+            .SetEase(Ease.InCubic)
+            .SetTarget(canvasGroup)
+            .OnComplete(() => onComplete?.Invoke());
     }
 
     public static void AnimateRankSelection(Transform row, bool selected)

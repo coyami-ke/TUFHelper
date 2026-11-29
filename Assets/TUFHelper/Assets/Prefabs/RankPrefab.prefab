@@ -443,6 +443,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1851850413740538374}
   - component: {fileID: 8330541983205996903}
+  - component: {fileID: 728089855895014071}
   m_Layer: 5
   m_Name: RankPrefab
   m_TagString: Untagged
@@ -493,6 +494,18 @@ MonoBehaviour:
   background: {fileID: 8001051182136124656}
   leftRectangle: {fileID: 6401106889121068686}
   visualContainer: {fileID: 412741100589660515}
+--- !u!225 &728089855895014071
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2657405769457343265}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &3901481579035923510
 GameObject:
   m_ObjectHideFlags: 0

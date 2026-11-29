@@ -23,7 +23,7 @@ MonoBehaviour:
   serializedBuildPlatforms: 13000000
   copyToDirectory: 1
   runApplication: 1
-  runApplicationThroughSteam: 0
+  runApplicationThroughSteam: 1
   deleteBuildsExceptLastN: 0
   automaticallyDeleteBuilds: 0
   AssemblyDefinitions:

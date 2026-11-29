@@ -77,9 +77,44 @@ public class SpecialDifficultiesUI : MonoBehaviour, IPointerClickHandler
 
     private void AnimateDropdown(bool show)
     {
-        backgroundImage.DOColor(show ? selectedColor : unselectedColor, 0.4f).SetEase(Ease.OutExpo);
-        arrowImage.rectTransform.DORotate(new Vector3(0f, 0f, show ? selectedRotation : unselectedRotation), 0.4f).SetEase(Ease.OutExpo);
-        menuTransform.DOSizeDelta(new(menuTransform.sizeDelta.x, show ? maxHeight : 0), 0.4f).SetEase(Ease.OutExpo);
+        if (backgroundImage != null)
+        {
+            backgroundImage.DOKill();
+            backgroundImage.DOColor(show ? selectedColor : unselectedColor, 0.4f).SetEase(Ease.OutExpo);
+        }
+
+        if (arrowImage.rectTransform != null)
+        {
+            arrowImage.rectTransform.DOKill();
+            arrowImage.rectTransform.DORotate(new Vector3(0f, 0f, show ? selectedRotation : unselectedRotation), 0.4f)
+                .SetEase(Ease.OutExpo);
+        }
+
+        if (menuTransform != null)
+        {
+            menuTransform.DOKill();
+
+            if (show)
+            {
+                menuTransform.gameObject.SetActive(true);
+            }
+
+            float targetHeight = show ? maxHeight : 0f;
+            var tween = menuTransform
+                .DOSizeDelta(new Vector2(menuTransform.sizeDelta.x, targetHeight), 0.4f)
+                .SetEase(Ease.OutExpo);
+
+            if (!show)
+            {
+                tween.OnComplete(() =>
+                {
+                    if (menuTransform != null)
+                    {
+                        menuTransform.gameObject.SetActive(false);
+                    }
+                });
+            }
+        }
     }
 
     public void UpdateLevelList()

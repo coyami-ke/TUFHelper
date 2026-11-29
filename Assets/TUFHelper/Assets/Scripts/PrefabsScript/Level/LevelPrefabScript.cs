@@ -122,10 +122,10 @@ public class LevelPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEn
         _rectTransform = GetComponent<RectTransform>();
     }
 
-    private void Start()
-    {
-        UpdateVisibility();
-    }
+    //private void Start()
+    //{
+    //    UpdateVisibility();
+    //}
 
     public void Init(GameObject scrollViewObj, Transform contentTransform)
     {
@@ -137,10 +137,10 @@ public class LevelPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEn
         if (_scrollRect != null)
         {
             _viewportTransform = _scrollRect.viewport;
-            _scrollRect.onValueChanged.AddListener(OnScrollValueChanged);
+            //_scrollRect.onValueChanged.AddListener(OnScrollValueChanged);
         }
 
-        UpdateVisibility();
+        //UpdateVisibility();
     }
 
     public void SetLevelInfo(LevelListInfoElementJson info, int totalClears)
@@ -444,7 +444,7 @@ public class LevelPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEn
         //}
     }
 
-    public async Task RemoveLevelAsync()
+    public void RemoveLevelAsync()
     {
         var info = Main.DownloadedLevels?.Levels?.FirstOrDefault(e => e.ID == levelInfo.ID);
         if (info != null)
@@ -475,7 +475,7 @@ public class LevelPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEn
 
     public void RemoveLevel()
     {
-        _ = RemoveLevelAsync();
+        RemoveLevelAsync();
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -546,10 +546,10 @@ public class LevelPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEn
         }
     }
 
-    private void OnScrollValueChanged(Vector2 pos)
-    {
-        UpdateVisibility();
-    }
+    //private void OnScrollValueChanged(Vector2 pos)
+    //{
+    //    UpdateVisibility();
+    //}
 
     public bool IsVisibleInScrollView()
     {
@@ -600,10 +600,10 @@ public class LevelPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEn
 
     private void OnDestroy()
     {
-        if (_scrollRect != null)
-        {
-            _scrollRect.onValueChanged.RemoveListener(OnScrollValueChanged);
-        }
+        //if (_scrollRect != null)
+        //{
+        //    _scrollRect.onValueChanged.RemoveListener(OnScrollValueChanged);
+        //}
 
         CancelAndDisposeToken(ref _selectionCts);
         CancelAndDisposeToken(ref _cdnRequestToken);

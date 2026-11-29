@@ -351,7 +351,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -1663,6 +1663,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8552517566439648897}
   - component: {fileID: 5283391308216704531}
+  - component: {fileID: 8149250197408622626}
   m_Layer: 5
   m_Name: LevelPrefab
   m_TagString: Untagged
@@ -1726,6 +1727,18 @@ MonoBehaviour:
   visualContainer: {fileID: 345922179649308701}
   isFavoriteSprite: {fileID: 21300000, guid: 2212b7cfd6fe52f46a173deaa6edc795, type: 3}
   isNotFavoriteSprite: {fileID: 21300000, guid: 2824c576f73ceaf45afb3e71e27d4787, type: 3}
+--- !u!225 &8149250197408622626
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9146151147549208432}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &9149335362912521862
 GameObject:
   m_ObjectHideFlags: 0

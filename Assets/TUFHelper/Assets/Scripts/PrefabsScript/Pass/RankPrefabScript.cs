@@ -75,42 +75,42 @@ public class RankPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEnt
     public Image leftRectangle;
 
     private RectTransform _rectTransform;
-    private ScrollRect _scrollRect;
-    private RectTransform _viewportTransform;
-    private Transform _contentTransform;
-    private GameObject _scrollView;
+    //private ScrollRect _scrollRect;
+    //private RectTransform _viewportTransform;
+    //private Transform _contentTransform;
+    //private GameObject _scrollView;
 
     private readonly Vector3[] _itemCorners = new Vector3[4];
     private readonly Vector3[] _viewportCorners = new Vector3[4];
     public GameObject visualContainer;
 
-    public void Init(GameObject scrollViewObj, Transform contentTransform)
-    {
-        _rectTransform = GetComponent<RectTransform>();
-        _scrollView = scrollViewObj;
-        _contentTransform = contentTransform;
+    //public void Init(GameObject scrollViewObj, Transform contentTransform)
+    //{
+    //    _rectTransform = GetComponent<RectTransform>();
+    //    _scrollView = scrollViewObj;
+    //    _contentTransform = contentTransform;
 
-        _scrollRect = _scrollView.GetComponent<ScrollRect>();
-        _viewportTransform = _scrollRect.viewport;
-        _scrollRect.onValueChanged.AddListener(OnScrollValueChanged);
+    //    _scrollRect = _scrollView.GetComponent<ScrollRect>();
+    //    _viewportTransform = _scrollRect.viewport;
+    //    _scrollRect.onValueChanged.AddListener(OnScrollValueChanged);
 
-        OnScrollValueChanged(new());
-    }
+    //    OnScrollValueChanged(new());
+    //}
 
-    private void OnScrollValueChanged(Vector2 pos)
-    {
-        bool isVisible = IsVisibleInScrollView();
+    //private void OnScrollValueChanged(Vector2 pos)
+    //{
+    //    bool isVisible = IsVisibleInScrollView();
 
-        visualContainer.SetActive(isVisible);
-    }
+    //    visualContainer.SetActive(isVisible);
+    //}
 
-    public bool IsVisibleInScrollView()
-    {
-        _rectTransform.GetWorldCorners(_itemCorners);
-        _viewportTransform.GetWorldCorners(_viewportCorners);
+    //public bool IsVisibleInScrollView()
+    //{
+    //    _rectTransform.GetWorldCorners(_itemCorners);
+    //    _viewportTransform.GetWorldCorners(_viewportCorners);
 
-        return _itemCorners[1].y >= _viewportCorners[0].y && _itemCorners[0].y <= _viewportCorners[1].y;
-    }
+    //    return _itemCorners[1].y >= _viewportCorners[0].y && _itemCorners[0].y <= _viewportCorners[1].y;
+    //}
 
     public void SetPassInfo(PassesListInfoElementJson pass, LevelListInfoElementJson level, int rank)
     {
@@ -139,7 +139,7 @@ public class RankPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEnt
 
         leftRectangle.color = new Color(baseColor.r, baseColor.g, baseColor.b, leftRectangle.color.a);
 
-        UITransition.AnimateLeaderboardItem(this);
+        UITransition.AnimateLeaderboardItem(gameObject);
     }
 
     private static GradesScore GetGradeFromAccuracy(float accuracy)
