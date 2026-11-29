@@ -1,8 +1,6 @@
 using DG.Tweening;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -11,66 +9,73 @@ using System.Threading.Tasks;
 using TUFHelper;
 using TUFHelper.ModScripts.Json;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class LeaderboardScript : MonoBehaviour
 {
-    public GameObject scrollableParent, prefab, passListParent, notFoundClearsText, loadingIcon;
+    public GameObject prefab, passListParent, notFoundClearsText, loadingIcon;
     public List<PassesListInfoElementJson> LastLoadedPasses { get; private set; }
-
-    public RankPrefabScript YourScore;
-    public RectTransform rectTransform;
+    public ScrollRect scrollRect;
 
     public static LeaderboardScript instance;
 
-    public float heightWithYourScore, heightWithoutYourScore;
-    public float posYWithYourScore, posYWithoutYourScore;
-
-    [Header("Batch Spawning Settings")]
-    [SerializeField] private int itemsPerFrame = 1;
     [SerializeField] private float itemSpacing = 65f;
     [SerializeField] private float topPadding = 30f;
+    [SerializeField] private float cullBuffer = 130f;
 
     private CancellationTokenSource currentRequestToken;
-    private Coroutine spawnCoroutine;
+    private readonly List<RankPrefabScript> cachedPrefabs = new();
 
     private void Awake()
     {
         instance = this;
+        if (scrollRect != null)
+        {
+            scrollRect.onValueChanged.AddListener(OnScrollRectChanged);
+        }
     }
+
     private void Start()
     {
-        notFoundClearsText.SetActive(false);
+        if (notFoundClearsText != null)
+        {
+            notFoundClearsText.SetActive(false);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (scrollRect != null)
+        {
+            scrollRect.onValueChanged.RemoveListener(OnScrollRectChanged);
+        }
+        currentRequestToken?.Cancel();
+        currentRequestToken?.Dispose();
     }
 
     public static string GetDefaultUrl(int levelID) => $"https://api.tuforums.com/v2/database/passes/level/{levelID}";
 
     public async void LoadPasses(LevelListInfoElementJson level)
     {
-        //notFoundClearsText.SetActive(false);
-        UITransition.Hide(notFoundClearsText);
-        UITransition.Show(loadingIcon);
-
-        ClearPassList();
         currentRequestToken?.Cancel();
+        currentRequestToken?.Dispose();
         currentRequestToken = new CancellationTokenSource();
         CancellationToken token = currentRequestToken.Token;
 
-        if (spawnCoroutine != null)
-        {
-            StopCoroutine(spawnCoroutine);
-            spawnCoroutine = null;
-        }
+        UITransition.Hide(notFoundClearsText);
+        UITransition.Show(loadingIcon);
+        ClearPassList();
 
         string url = GetDefaultUrl(level.ID);
         Stream stream;
 
         try
         {
-            HttpResponseMessage response = await Main.Client.GetAsync(url, token);
+            using HttpResponseMessage response = await Main.Client.GetAsync(url, token);
             response.EnsureSuccessStatusCode();
 
             token.ThrowIfCancellationRequested();
-            stream = await response.Content.ReadAsStreamAsync(); //answer = await response.Content.ReadAsStringAsync();
+            stream = await response.Content.ReadAsStreamAsync();
         }
         catch (OperationCanceledException)
         {
@@ -84,85 +89,106 @@ public class LeaderboardScript : MonoBehaviour
             return;
         }
 
-        token.ThrowIfCancellationRequested();
-
-        List<PassesListInfoElementJson> passes = new();
+        List<PassesListInfoElementJson> passes;
         try
         {
-            passes = (await Utf8Json.JsonSerializer.DeserializeAsync<List<PassesListInfoElementJson>>(stream)).OrderByDescending(p => p.scoreV2).ToList();
+            using (stream)
+            {
+                var rawPasses = await Utf8Json.JsonSerializer.DeserializeAsync<List<PassesListInfoElementJson>>(stream);
+                if (token.IsCancellationRequested) return;
+
+                passes = (rawPasses ?? new List<PassesListInfoElementJson>())
+                    .OrderByDescending(p => p.scoreV2)
+                    .Take(100)
+                    .ToList();
+            }
         }
         catch (Exception ex)
         {
-            Main.Logger.LogException(ex);
-        }
-
-        passes = passes.GetRange(0, Math.Min(passes.Count, 100));
-
-        if (token.IsCancellationRequested) return;
-
-        LastLoadedPasses = passes;
-
-        if (passes.Count == 0) UITransition.Show(notFoundClearsText);
-        else UITransition.Hide(notFoundClearsText);
-
-        if (passes.Count == 0)
-        {
             UITransition.Hide(loadingIcon);
+            Main.Logger.LogException(ex);
             return;
         }
 
-        RectTransform contentRect = passListParent.GetComponent<RectTransform>();
+        LastLoadedPasses = passes;
+        UITransition.Hide(loadingIcon);
+
+        if (passes.Count == 0)
+        {
+            UITransition.Show(notFoundClearsText);
+            return;
+        }
+
+        UITransition.Hide(notFoundClearsText);
+
+        RectTransform contentRect = passListParent != null ? passListParent.GetComponent<RectTransform>() : null;
         if (contentRect != null)
         {
             float totalHeight = (passes.Count * itemSpacing) + topPadding;
             contentRect.sizeDelta = new Vector2(contentRect.sizeDelta.x, totalHeight);
         }
 
-        UITransition.Hide(loadingIcon);
-
-        spawnCoroutine = StartCoroutine(BatchSpawnPassesRoutine(passes, level, token));
+        PopulatePasses(passes, level);
+        OnScrollRectChanged(scrollRect != null ? scrollRect.normalizedPosition : Vector2.up);
     }
 
-    private System.Collections.IEnumerator BatchSpawnPassesRoutine(List<PassesListInfoElementJson> passes, LevelListInfoElementJson level, CancellationToken token)
+    private void PopulatePasses(List<PassesListInfoElementJson> passes, LevelListInfoElementJson level)
     {
-        int total = passes.Count;
-        int spawned = 0;
+        cachedPrefabs.Clear();
 
-        while (spawned < total)
+        for (int i = 0; i < passes.Count; i++)
         {
-            if (token.IsCancellationRequested) yield break;
+            GameObject obj = Instantiate(prefab, passListParent.transform);
+            RectTransform rect = obj.GetComponent<RectTransform>();
 
-            int batchEnd = Mathf.Min(spawned + itemsPerFrame, total);
+            int rank = i + 1;
+            var rps = obj.GetComponent<RankPrefabScript>();
+            rps.SetPassInfo(passes[i], level, rank);
 
-            for (int i = spawned; i < batchEnd; i++)
-            {
-                if (passListParent == null) yield break;
-
-                GameObject obj = Instantiate(prefab, passListParent.transform);
-                RectTransform rect = obj.GetComponent<RectTransform>();
-
-                int rank = i + 1;
-                var rps = obj.GetComponent<RankPrefabScript>();
-                rps.Init(scrollableParent, rectTransform);
-                rps.SetPassInfo(passes[i], level, rank);
-
-                rect.anchoredPosition = new Vector2(0, (i * -itemSpacing) - topPadding);
-            }
-
-            spawned = batchEnd;
-
-            yield return null;
+            rect.anchoredPosition = new Vector2(0, (i * -itemSpacing) - topPadding);
+            cachedPrefabs.Add(rps);
         }
+    }
 
-        spawnCoroutine = null;
+    private void OnScrollRectChanged(Vector2 vec)
+    {
+        if (cachedPrefabs.Count == 0 || scrollRect == null || scrollRect.content == null || scrollRect.viewport == null)
+            return;
+
+        float contentHeight = scrollRect.content.rect.height;
+        float viewportHeight = scrollRect.viewport.rect.height;
+
+        float scrollableHeight = Mathf.Max(0f, contentHeight - viewportHeight);
+        float scrollTop = (1f - vec.y) * scrollableHeight;
+
+        float minY = scrollTop - cullBuffer;
+        float maxY = scrollTop + viewportHeight + cullBuffer;
+
+        for (int i = 0; i < cachedPrefabs.Count; i++)
+        {
+            var item = cachedPrefabs[i];
+            if (item == null) continue;
+
+            var itemRect = (RectTransform)item.transform;
+            float itemTop = -itemRect.anchoredPosition.y;
+            float itemBottom = itemTop + itemSpacing;
+
+            bool isVisible = itemBottom >= minY && itemTop <= maxY;
+            if (item.gameObject.activeSelf != isVisible)
+            {
+                item.gameObject.SetActive(isVisible);
+            }
+        }
     }
 
     private void ClearPassList()
     {
+        cachedPrefabs.Clear();
         if (passListParent == null) return;
 
-        Transform[] children = new Transform[passListParent.transform.childCount];
-        for (int i = 0; i < passListParent.transform.childCount; i++)
+        int childCount = passListParent.transform.childCount;
+        Transform[] children = new Transform[childCount];
+        for (int i = 0; i < childCount; i++)
         {
             children[i] = passListParent.transform.GetChild(i);
         }
@@ -171,30 +197,14 @@ public class LeaderboardScript : MonoBehaviour
         {
             if (child == null) continue;
 
-            //var canvasGroup = child.GetComponent<CanvasGroup>();
-            //if (canvasGroup == null) canvasGroup = child.gameObject.AddComponent<CanvasGroup>();
-            //canvasGroup.blocksRaycasts = false;
-
             UITransition.AnimateLeaderboardItemOut(child, () =>
             {
                 if (child != null && child.gameObject != null)
                 {
-                    child.DOKill(true);
+                    child.DOKill();
                     Destroy(child.gameObject);
                 }
             });
         }
-    }
-
-    private void OnDisable()
-    {
-        currentRequestToken?.Cancel();
-        if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
-    }
-
-    private void OnDestroy()
-    {
-        currentRequestToken?.Cancel();
-        if (spawnCoroutine != null) StopCoroutine(spawnCoroutine);
     }
 }

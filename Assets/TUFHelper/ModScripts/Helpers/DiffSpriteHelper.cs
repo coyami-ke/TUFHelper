@@ -101,6 +101,91 @@ namespace TUFHelper.Utils
             { 3452345, "U15J" },
             { 412342342, "U15M" },
         };
+        public static readonly Dictionary<int, string> DiffColors = new()
+        {
+            { 0, "#ffffff" },
+            { 1, "#0099ff" },
+            { 2, "#00a2ff" },
+            { 3, "#00aaff" },
+            { 4, "#00b2ff" },
+            { 5, "#00bbff" },
+            { 6, "#00c3ff" },
+            { 7, "#00ccff" },
+            { 8, "#00ddff" },
+            { 9, "#00e5ff" },
+            { 10, "#00eeff" },
+            { 11, "#00ffff" },
+            { 12, "#00ffe8" },
+            { 13, "#00ffd0" },
+            { 14, "#00ffb8" },
+            { 15, "#00ffaa" },
+            { 16, "#00ff88" },
+            { 17, "#00ff70" },
+            { 18, "#00ff48" },
+            { 19, "#00ff30" },
+            { 20, "#44ff15" },
+            { 21, "#F2A700" },
+            { 22, "#F09E08" },
+            { 23, "#EE9510" },
+            { 24, "#ED8C18" },
+            { 25, "#EB8420" },
+            { 26, "#EA7B28" },
+            { 27, "#E87230" },
+            { 28, "#E66938" },
+            { 29, "#E56040" },
+            { 30, "#E35848" },
+            { 31, "#E14F4F" },
+            { 32, "#E04657" },
+            { 33, "#DE3D5F" },
+            { 34, "#DC3467" },
+            { 35, "#DB2C6F" },
+            { 36, "#D92377" },
+            { 37, "#D71A7F" },
+            { 38, "#D61187" },
+            { 39, "#D4088F" },
+            { 40, "#D20097" },
+            { 41, "#7B4FB2" },
+            { 42, "#744AA8" },
+            { 43, "#6E469F" },
+            { 44, "#674295" },
+            { 45, "#613E8C" },
+            { 46, "#5A3A83" },
+            { 47, "#543679" },
+            { 48, "#4D3170" },
+            { 49, "#472D67" },
+            { 50, "#40295D" },
+            { 51, "#3A2554" },
+            { 52, "#33214A" },
+            { 53, "#2D1D41" },
+            { 54, "#261838" },
+            { 55, "#20142E" },
+            { 56, "#191025" },
+            { 57, "#130C1C" },
+            { 58, "#0C0812" },
+            { 59, "#060409" },
+            { 60, "#000000" },
+            { 61, "#f1a105" },
+            { 62, "#eb7b29" },
+            { 63, "#e3554a" },
+            { 64, "#c0345e" },
+            { 65, "#d61088" },
+            { 1000, "#434343" },
+            { 1003, "#ffffff" },
+            { 1004, "#ffffff" },
+            { 10002, "#2f2b36" },
+            { 10003, "#241f1f" },
+            { 10004, "#7e0000" },
+            { 10005, "#000000" },
+            { 10006, "#fffefe" },
+            { 10010, "#7149a4" },
+            { 10011, "#3f2067" },
+            { 10100, "#ffffff" },
+            { 10101, "#ceadff" },
+            { 103293, "#543679" },
+            { 2355445, "#ffffff" },
+            { 3412343, "#5A3A83" }
+        };
+
 
         //public static readonly Dictionary<string, double> DiffBaseScore = new()
         //{
@@ -187,7 +272,7 @@ namespace TUFHelper.Utils
         //    { "UQ4 (U17~U20)", 0 },
 
         //};
-        
+
         public static Dictionary<string, int> GetReversedDiffIDRegister()
         {
             Dictionary<string, int> dictionary = new();
@@ -197,7 +282,17 @@ namespace TUFHelper.Utils
             }
             return dictionary;
         }
-
+        public static string GetColorFromId(int id)
+        {
+            if (DiffColors.TryGetValue(id, out string val))
+            {
+                return val;
+            }
+            else
+            {
+                return "#ffffff";
+            }
+        }
         public static string GetSpriteFromId(int id)
         {
             try

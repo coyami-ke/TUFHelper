@@ -1059,6 +1059,7 @@ MonoBehaviour:
   diffIconImage: {fileID: 2338320537991343535}
   backgroundImage: {fileID: 6178987154960313467}
   leftRectangle: {fileID: 2317135949511761886}
+  line: {fileID: 4411520565132552828}
   artistAndSongText: {fileID: 6003605721478787026}
   creatorText: {fileID: 1197412915593183135}
   clearsText: {fileID: 753342987460369863}

@@ -11,6 +11,8 @@ public abstract class IngameVariableScript : BasicIngameElement
     protected abstract float MaxValue { get; }
     protected abstract float MinValue { get; }
 
+    private IngameElementModel _subscribedModel;
+
     protected override void Start()
     {
         base.Start();
@@ -19,6 +21,13 @@ public abstract class IngameVariableScript : BasicIngameElement
 
     protected override void OnLoadCustomSettings(IngameElementModel model)
     {
+        if (_subscribedModel != null)
+        {
+            _subscribedModel.PropertyChanged -= Model_PropertyChanged;
+        }
+
+        _subscribedModel = model;
+
         VariableSettings = model.GetCategory<IngameVariableSettingsCategory>(
             "Variable",
             new()
@@ -26,16 +35,19 @@ public abstract class IngameVariableScript : BasicIngameElement
                 VariableName = DefaultVariableName,
                 AdjustColorByValueGradient = new(new ColorRamp.RampPoint[5]
                 {
-                    new() { position = 0, ColorRgba = new float[4] { 0.33f, 0.32f, 1.0f, 1.0f }, interpolation = ColorRamp.InterpolationType.CatmullRom },
-                    new() { position = 0.25f, ColorRgba = new float[4] { 0.47f, 0.75f, 1.0f, 1.0f }, interpolation = ColorRamp.InterpolationType.CatmullRom },
-                    new() { position = 0.5f, ColorRgba = new float[4] { 0.62f, 0.29f, 1.0f, 1.0f }, interpolation = ColorRamp.InterpolationType.CatmullRom },
-                    new() { position = 0.75f, ColorRgba = new float[4] { 0.76f, 0.37f, 0.9f, 1.0f }, interpolation = ColorRamp.InterpolationType.CatmullRom },
-                    new() { position = 1.0f, ColorRgba = new float[4] { 1.0f, 0.16f, 0.16f, 1.0f }, interpolation = ColorRamp.InterpolationType.CatmullRom }
+                new() { position = 0, ColorRgba = new float[4] { 0.33f, 0.32f, 1.0f, 1.0f }, interpolation = ColorRamp.InterpolationType.CatmullRom },
+                new() { position = 0.25f, ColorRgba = new float[4] { 0.47f, 0.75f, 1.0f, 1.0f }, interpolation = ColorRamp.InterpolationType.CatmullRom },
+                new() { position = 0.5f, ColorRgba = new float[4] { 0.62f, 0.29f, 1.0f, 1.0f }, interpolation = ColorRamp.InterpolationType.CatmullRom },
+                new() { position = 0.75f, ColorRgba = new float[4] { 0.76f, 0.37f, 0.9f, 1.0f }, interpolation = ColorRamp.InterpolationType.CatmullRom },
+                new() { position = 1.0f, ColorRgba = new float[4] { 1.0f, 0.16f, 0.16f, 1.0f }, interpolation = ColorRamp.InterpolationType.CatmullRom }
                 })
             }
         );
 
-        model.PropertyChanged += Model_PropertyChanged;
+        if (_subscribedModel != null)
+        {
+            _subscribedModel.PropertyChanged += Model_PropertyChanged;
+        }
 
         UpdateText("");
     }
@@ -96,11 +108,13 @@ public abstract class IngameVariableScript : BasicIngameElement
 
     protected override void OnDestroy()
     {
-        base.OnDestroy();
-        if (Model != null)
+        if (_subscribedModel != null)
         {
-            Model.PropertyChanged -= Model_PropertyChanged;
+            _subscribedModel.PropertyChanged -= Model_PropertyChanged;
+            _subscribedModel = null;
         }
+
+        base.OnDestroy();
     }
 }
 

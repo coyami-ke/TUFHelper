@@ -16,7 +16,7 @@ using UnityEngine.UI;
 
 public class LevelInPackScript : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
-    public Image diffIconImage, backgroundImage, leftRectangle;
+    public Image diffIconImage, backgroundImage, leftRectangle, line;
     public TextMeshProUGUI artistAndSongText, creatorText, clearsText, likesText;
 
     public string PackID { get; private set; }
@@ -46,9 +46,12 @@ public class LevelInPackScript : MonoBehaviour, IPointerClickHandler, IPointerEn
         clearsText.text = node.ReferencedLevel.Clears.ToString();
         likesText.text = node.ReferencedLevel.Likes.ToString();
 
-        ColorUtility.TryParseHtmlString(node.ReferencedLevel.Difficulty.Color, out Color parsedColor);
-        backgroundImage.color = new(parsedColor.r, parsedColor.g, parsedColor.b, 10f / 255);
-        leftRectangle.color = new(parsedColor.r, parsedColor.g, parsedColor.b, 200f / 255);
+        //ColorUtility.TryParseHtmlString(node.ReferencedLevel.Difficulty.Color, out Color parsedColor);
+        string stringColor = DiffSpriteHelper.GetColorFromId(node.ReferencedLevel.DiffId);
+        ColorUtility.TryParseHtmlString(stringColor, out Color color);
+        backgroundImage.color = new(color.r, color.g, color.b, 10f / 255);
+        leftRectangle.color = new(color.r, color.g, color.b, 200f / 255);
+        line.color = new(color.r, color.g, color.b, 128f / 255);
 
         PackID = packId;
 
