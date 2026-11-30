@@ -2,22 +2,62 @@ using System.Collections.Generic;
 using DG.Tweening;
 using TUFHelper.ModScripts.Json;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PackTreeUIController : MonoBehaviour
 {
+    private struct VisibleRowEntry
+    {
+        public PackItemNode Node;
+        public RectTransform Rect;
+        public CanvasGroup CanvasGroup;
+        public float TopY;
+        public float Height;
+        public float ParentTopY;
+    }
+
     public GameObject folderPrefab;
     public GameObject levelPrefab;
     public GameObject textBlockPrefab;
     public RectTransform rootContainer;
-    public RectTransform treeViewport; 
+    public RectTransform treeViewport;
+    public ScrollRect scrollRect;
 
     private const float ItemHeight = 75f;
     private const float TextBlockHeight = 100f;
     private const float TextBlockBlankHeight = 50f;
     private const float IndentWidth = 24f;
     private const float AnimationDuration = 0.25f;
+    private const float CullBuffer = ItemHeight * 2f;
 
     private List<PackItemNode> _rootNodes = new();
+    private readonly List<VisibleRowEntry> _visibleRows = new();
+    private float _totalContentHeight;
+
+    private void Awake()
+    {
+        if (scrollRect == null && treeViewport != null)
+        {
+            scrollRect = treeViewport.GetComponentInParent<ScrollRect>();
+        }
+        if (scrollRect == null && rootContainer != null)
+        {
+            scrollRect = rootContainer.GetComponentInParent<ScrollRect>();
+        }
+
+        if (scrollRect != null)
+        {
+            scrollRect.onValueChanged.AddListener(OnScrollChanged);
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (scrollRect != null)
+        {
+            scrollRect.onValueChanged.RemoveListener(OnScrollChanged);
+        }
+    }
 
     private float GetNodeHeight(PackItemNode node)
     {
@@ -33,7 +73,7 @@ public class PackTreeUIController : MonoBehaviour
     public void BuildTree(List<PackItemNode> rootNodes, string packId, int? autoSelectLevelId = null)
     {
         ClearTree();
-        _rootNodes = rootNodes;
+        _rootNodes = rootNodes ?? new List<PackItemNode>();
 
         foreach (var node in _rootNodes)
         {
@@ -52,6 +92,8 @@ public class PackTreeUIController : MonoBehaviour
 
     private void InstantiateNodeRecursive(PackItemNode node, int depth, string packId, PackItemNode parent)
     {
+        if (node == null) return;
+
         node.Parent = parent;
         GameObject go;
 
@@ -108,7 +150,6 @@ public class PackTreeUIController : MonoBehaviour
             return;
         }
 
-        // Expand all ancestor folders
         PackItemNode currentParent = targetNode.Parent;
         while (currentParent != null)
         {
@@ -118,18 +159,23 @@ public class PackTreeUIController : MonoBehaviour
 
         UpdateLayout(animated: false);
 
-        // Scroll to position target node in the viewport
-        if (targetNode.SpawnedUIScript != null && treeViewport != null)
+        if (targetNode.SpawnedUIScript != null && treeViewport != null && rootContainer != null)
         {
             RectTransform targetRect = targetNode.SpawnedUIScript.GetComponent<RectTransform>();
-
-            // Calculate absolute Y coordinate relative to rootContainer
             float targetY = Mathf.Abs(targetRect.anchoredPosition.y);
             float viewportHeight = treeViewport.rect.height;
+            float maxScroll = Mathf.Max(0f, _totalContentHeight - viewportHeight);
 
-            // Center target node in viewport
-            float scrollPosY = Mathf.Max(0, targetY - (viewportHeight / 2f) + (GetNodeHeight(targetNode) / 2f));
-            rootContainer.DOAnchorPosY(scrollPosY, AnimationDuration).SetEase(Ease.OutCubic);
+            float scrollPosY = Mathf.Clamp(
+                targetY - (viewportHeight * 0.5f) + (GetNodeHeight(targetNode) * 0.5f),
+                0f,
+                maxScroll
+            );
+
+            rootContainer.DOKill();
+            rootContainer.DOAnchorPosY(scrollPosY, AnimationDuration)
+                .SetEase(Ease.OutCubic)
+                .OnUpdate(() => RefreshViewportVirtualization(scrollPosY));
         }
     }
 
@@ -153,27 +199,44 @@ public class PackTreeUIController : MonoBehaviour
 
     public void UpdateLayout(bool animated = true)
     {
-        float currentY = 0f;
+        _visibleRows.Clear();
+        float currentTopY = 0f;
 
         foreach (var node in _rootNodes)
         {
-            PositionNodeRecursive(node, ref currentY, isParentVisible: true, parentTargetY: 0f, animated);
+            CollectAndPositionRecursive(node, ref currentTopY, isExpandedBranch: true, parentTopY: 0f, animated);
         }
 
-        if (animated)
+        _totalContentHeight = currentTopY;
+
+        if (rootContainer != null)
         {
-            rootContainer.DOSizeDelta(new Vector2(rootContainer.sizeDelta.x, Mathf.Abs(currentY)), AnimationDuration)
-                .SetEase(Ease.OutCubic);
+            rootContainer.DOKill();
+            if (animated)
+            {
+                rootContainer.DOSizeDelta(new Vector2(rootContainer.sizeDelta.x, _totalContentHeight), AnimationDuration)
+                    .SetEase(Ease.OutCubic);
+            }
+            else
+            {
+                rootContainer.sizeDelta = new Vector2(rootContainer.sizeDelta.x, _totalContentHeight);
+            }
         }
-        else
-        {
-            rootContainer.sizeDelta = new Vector2(rootContainer.sizeDelta.x, Mathf.Abs(currentY));
-        }
+
+        float currentScrollTop = GetCurrentScrollTop();
+        RefreshViewportVirtualization(currentScrollTop);
     }
 
-    private void PositionNodeRecursive(PackItemNode node, ref float currentY, bool isParentVisible, float parentTargetY, bool animated)
+    private void CollectAndPositionRecursive(
+        PackItemNode node,
+        ref float currentTopY,
+        bool isExpandedBranch,
+        float parentTopY,
+        bool animated)
     {
-        float thisNodeY = currentY;
+        if (node == null) return;
+
+        float nodeTopY = currentTopY;
         float nodeHeight = GetNodeHeight(node);
 
         if (node.SpawnedUIScript != null)
@@ -183,65 +246,140 @@ public class PackTreeUIController : MonoBehaviour
             CanvasGroup canvasGroup = obj.GetComponent<CanvasGroup>();
 
             rect.DOKill();
-            canvasGroup.DOKill();
+            if (canvasGroup != null) canvasGroup.DOKill();
 
-            if (isParentVisible)
+            if (isExpandedBranch)
             {
+                float targetAnchoredY = -nodeTopY;
+
                 if (!obj.activeSelf)
                 {
                     obj.SetActive(true);
-                    rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, parentTargetY);
-                    canvasGroup.alpha = 0f;
+                    rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -parentTopY);
+                    if (canvasGroup != null) canvasGroup.alpha = 0f;
                 }
 
                 if (animated)
                 {
-                    rect.DOAnchorPosY(currentY, AnimationDuration).SetEase(Ease.OutCubic);
-                    canvasGroup.DOFade(1f, AnimationDuration).SetEase(Ease.OutCubic);
+                    rect.DOAnchorPosY(targetAnchoredY, AnimationDuration).SetEase(Ease.OutCubic);
+                    if (canvasGroup != null)
+                        canvasGroup.DOFade(1f, AnimationDuration).SetEase(Ease.OutCubic);
                 }
                 else
                 {
-                    rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, currentY);
-                    canvasGroup.alpha = 1f;
+                    rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, targetAnchoredY);
+                    if (canvasGroup != null) canvasGroup.alpha = 1f;
                 }
 
-                currentY -= nodeHeight;
+                _visibleRows.Add(new VisibleRowEntry
+                {
+                    Node = node,
+                    Rect = rect,
+                    CanvasGroup = canvasGroup,
+                    TopY = nodeTopY,
+                    Height = nodeHeight,
+                    ParentTopY = parentTopY
+                });
+
+                currentTopY += nodeHeight;
             }
             else
             {
                 if (obj.activeSelf)
                 {
-                    if (animated)
+                    if (animated && canvasGroup != null)
                     {
-                        rect.DOAnchorPosY(parentTargetY, AnimationDuration).SetEase(Ease.InCubic);
+                        rect.DOAnchorPosY(-parentTopY, AnimationDuration).SetEase(Ease.InCubic);
                         canvasGroup.DOFade(0f, AnimationDuration)
                             .SetEase(Ease.InCubic)
-                            .OnComplete(() => obj.SetActive(false));
+                            .OnComplete(() =>
+                            {
+                                if (obj != null) obj.SetActive(false);
+                            });
                     }
                     else
                     {
-                        canvasGroup.alpha = 0f;
+                        if (canvasGroup != null) canvasGroup.alpha = 0f;
                         obj.SetActive(false);
                     }
                 }
             }
         }
 
-        bool shouldShowChildren = isParentVisible && node.IsFolder && node.IsExpanded;
-
+        bool showChildren = isExpandedBranch && node.IsFolder && node.IsExpanded;
         if (node.Children != null)
         {
             foreach (var child in node.Children)
             {
-                PositionNodeRecursive(child, ref currentY, shouldShowChildren, thisNodeY, animated);
+                CollectAndPositionRecursive(child, ref currentTopY, showChildren, nodeTopY, animated);
+            }
+        }
+    }
+
+    private void OnScrollChanged(Vector2 normalizedPos)
+    {
+        float scrollTop = GetScrollTopFromNormalized(normalizedPos.y);
+        RefreshViewportVirtualization(scrollTop);
+    }
+
+    private float GetCurrentScrollTop()
+    {
+        if (scrollRect != null)
+        {
+            return GetScrollTopFromNormalized(scrollRect.verticalNormalizedPosition);
+        }
+        return rootContainer != null ? Mathf.Max(0f, rootContainer.anchoredPosition.y) : 0f;
+    }
+
+    private float GetScrollTopFromNormalized(float verticalNormalizedPosition)
+    {
+        float viewportHeight = treeViewport != null
+            ? treeViewport.rect.height
+            : (scrollRect != null && scrollRect.viewport != null ? scrollRect.viewport.rect.height : 0f);
+
+        float scrollableHeight = Mathf.Max(0f, _totalContentHeight - viewportHeight);
+        return (1f - verticalNormalizedPosition) * scrollableHeight;
+    }
+
+    private void RefreshViewportVirtualization(float scrollTop)
+    {
+        if (_visibleRows.Count == 0) return;
+
+        float viewportHeight = treeViewport != null
+            ? treeViewport.rect.height
+            : (scrollRect != null && scrollRect.viewport != null ? scrollRect.viewport.rect.height : 0f);
+
+        if (viewportHeight <= 0f) return;
+
+        float minY = scrollTop - CullBuffer;
+        float maxY = scrollTop + viewportHeight + CullBuffer;
+
+        for (int i = 0; i < _visibleRows.Count; i++)
+        {
+            VisibleRowEntry row = _visibleRows[i];
+            if (row.Rect == null) continue;
+
+            float rowBottomY = row.TopY + row.Height;
+            bool inViewport = rowBottomY >= minY && row.TopY <= maxY;
+
+            GameObject go = row.Rect.gameObject;
+            if (go.activeSelf != inViewport)
+            {
+                go.SetActive(inViewport);
             }
         }
     }
 
     public void ClearTree()
     {
-        foreach (Transform child in rootContainer)
+        _visibleRows.Clear();
+        _totalContentHeight = 0f;
+
+        if (rootContainer == null) return;
+
+        for (int i = rootContainer.childCount - 1; i >= 0; i--)
         {
+            Transform child = rootContainer.GetChild(i);
             child.DOKill();
             Destroy(child.gameObject);
         }
