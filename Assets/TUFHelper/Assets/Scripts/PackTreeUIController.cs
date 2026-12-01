@@ -72,8 +72,14 @@ public class PackTreeUIController : MonoBehaviour
 
     public void BuildTree(List<PackItemNode> rootNodes, string packId, int? autoSelectLevelId = null)
     {
+        bool expandAllForders = autoSelectLevelId == null;
         ClearTree();
         _rootNodes = rootNodes ?? new List<PackItemNode>();
+
+        if (expandAllForders)
+        {
+            SetAllFoldersExpanded(_rootNodes, true);
+        }
 
         foreach (var node in _rootNodes)
         {
@@ -87,6 +93,21 @@ public class PackTreeUIController : MonoBehaviour
         else
         {
             UpdateLayout(animated: false);
+        }
+    }
+
+    private void SetAllFoldersExpanded(List<PackItemNode> nodes, bool expanded)
+    {
+        foreach (var node in nodes)
+        {
+            if (node.IsFolder)
+            {
+                node.IsExpanded = expanded;
+                if (node.Children != null)
+                {
+                    SetAllFoldersExpanded(node.Children, expanded);
+                }
+            }
         }
     }
 
@@ -104,6 +125,7 @@ public class PackTreeUIController : MonoBehaviour
             folderScript.SetFolderInfo(node);
             folderScript.InitTreeController(this, node);
             node.SpawnedUIScript = folderScript;
+            folderScript.SyncArrowState(animated: false);
         }
         else if (node.IsLevel)
         {

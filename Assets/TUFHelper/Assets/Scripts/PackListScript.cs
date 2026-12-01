@@ -62,6 +62,7 @@ public class PackListScript : MonoBehaviour
     private readonly List<SpawnedPackEntry> spawnedEntries = new();
 
     public GameObject packPrefab, packsParent, verticalScroll, packView, loadingIcon;
+    public GameObject list_loadingIcon;
     public PackTreeUIController packTreeController;
 
     public TextMeshProUGUI packInfo_levelsNumber, packInfo_itemsNumber, packInfo_created, packInfo_name, packInfo_ownerName;
@@ -228,14 +229,14 @@ public class PackListScript : MonoBehaviour
         UITransition.Hide(loadingIcon);
     }
 
-    public void Update()
+    public async void Update()
     {
         if (isLoading || cachedScrollRect == null) return;
 
         if (cachedScrollRect.verticalNormalizedPosition <= 0.01f)
         {
             WebRequest.Offset = ViewModel.PackPrefabScripts.Count;
-            _ = UpdatePackListAsync();
+            await UpdatePackListAsync();
         }
     }
 
@@ -383,6 +384,7 @@ public class PackListScript : MonoBehaviour
 
     public async Task UpdatePackListAsync()
     {
+        UITransition.Show(list_loadingIcon);
         isLoading = true;
 
         requestCancelToken?.Cancel();
@@ -417,6 +419,7 @@ public class PackListScript : MonoBehaviour
         finally
         {
             isLoading = false;
+            UITransition.Hide(list_loadingIcon);
         }
     }
 
