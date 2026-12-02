@@ -20,6 +20,7 @@ public class LevelSelector : MonoBehaviour
     public RectTransform characterRect;
 
     public VisualLevelPrefab visualLevel;
+    public LevelSelector_Character character;
 
     private float progress;
     private Vector2 visualGlow2_originalPos;
@@ -72,6 +73,8 @@ public class LevelSelector : MonoBehaviour
 
     public void LoadLevels(List<DownloadedLevel> levels, LevelListInfoElementJson info, string packId = null, int packLevelID = -1)
     {
+        character.bpm = info.BPM ?? 120;
+
         visualLevel.SetLevelInfo(info);
 
         visualGlow2.GetComponent<Image>().color = new(visualLevel.backgroundImage.color.r, visualLevel.backgroundImage.color.g, visualLevel.backgroundImage.color.b, 78f / 255);
