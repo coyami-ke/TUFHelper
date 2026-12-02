@@ -309,6 +309,7 @@ public class PackListScript : MonoBehaviour
     {
         int currentTotalCount = spawnedEntries.Count;
 
+        int i = 0;
         foreach (var pack in scripts)
         {
             GameObject obj = Instantiate(packPrefab);
@@ -334,7 +335,10 @@ public class PackListScript : MonoBehaviour
                 Row = row
             });
 
+            UITransition.AnimatePackListItem(obj, i);
+
             currentTotalCount++;
+            i++;
         }
 
         int totalRows = Mathf.CeilToInt(currentTotalCount / (float)Columns);

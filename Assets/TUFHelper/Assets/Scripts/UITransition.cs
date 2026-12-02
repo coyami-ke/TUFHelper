@@ -157,9 +157,23 @@ public static class UITransition
         }
     }
 
+    public static void AnimatePackListItem(GameObject target, int order)
+    {
+        var rect = target.transform as RectTransform;
+        float originalPosY = rect.anchoredPosition.y;
+        float targetPosY = rect.anchoredPosition.y - 25f;
+        float delay = order / 16f;
+
+        rect.AnchorPosY(targetPosY);
+
+        CanvasGroup canvasGroup = target.GetComponent<CanvasGroup>();
+
+        rect.DOAnchorPosY(originalPosY, 0.22f).SetEase(Ease.OutCubic).SetDelay(delay);
+        canvasGroup.DOFade(1, 0.22f).From(0).SetEase(Ease.OutCubic).SetDelay(delay);
+    }
+
     public static void AnimateLeaderboardItem(GameObject target)
     {
-        if (target == null) return;
 
         Transform root = target.transform;
         CanvasGroup canvasGroup = target.GetComponent<CanvasGroup>();

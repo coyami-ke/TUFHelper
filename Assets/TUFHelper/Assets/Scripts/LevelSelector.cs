@@ -63,7 +63,7 @@ public class LevelSelector : MonoBehaviour
     {
         progress += Time.deltaTime / 2.67f;
         visualGlow2.anchoredPosition = new(
-            (Mathf.PerlinNoise1D(progress) - 0.5f) * 32 + visualGlow2_originalPos.x, 
+            (Mathf.PerlinNoise1D(progress) - 0.5f) * 32 + visualGlow2_originalPos.x,
             (Mathf.PerlinNoise1D(progress + 125f) - 0.5f) * 128 + visualGlow2_originalPos.y);
         visualGlow2.rotation = Quaternion.Euler(0, 0, (Mathf.PerlinNoise1D(progress + 250) - 0.5f) * 8);
 
