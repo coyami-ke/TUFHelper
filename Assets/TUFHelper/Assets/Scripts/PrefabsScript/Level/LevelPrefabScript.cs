@@ -444,7 +444,7 @@ public class LevelPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEn
         //}
     }
 
-    public void RemoveLevelAsync()
+    public async void RemoveLevelAsync()
     {
         var info = Main.DownloadedLevels?.Levels?.FirstOrDefault(e => e.ID == levelInfo.ID);
         if (info != null)
@@ -460,15 +460,22 @@ public class LevelPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEn
                 Directory.Delete(path, true);
             }
 
-            if (_contentTransform)
+            //if (_contentTransform)
+            //{
+            //    LevelListScript levelList;
+            //    if (_contentTransform.TryGetComponent<LevelListScript>(out levelList))
+            //    {
+            //        levelList.ClearLevels();
+            //    }
+            //    LevelListScript.instance.ClearLevels();
+            //    await LevelListScript.instance.UpdateLevelListAsync();
+            //}
+
+            var levelList = FindAnyObjectByType<LevelListScript>();
+            if (levelList != null)
             {
-                LevelListScript levelList;
-                if (_contentTransform.TryGetComponent<LevelListScript>(out levelList))
-                {
-                    levelList.ClearLevels();
-                }
-                //LevelListScript.instance.ClearLevels();
-                //await LevelListScript.instance.UpdateLevelListAsync();
+                levelList.ClearLevels();
+                await levelList.UpdateLevelListAsync();
             }
         }
     }
