@@ -19,7 +19,7 @@ namespace TUFHelper
     {
         internal static readonly HttpClient Client = new();
 
-        internal static string modVersion = "3.1.1";
+        internal static string modVersion = "3.2.0";
 
         internal static ModEntry.ModLogger Logger;
         internal static ModEntry ModEntry;
