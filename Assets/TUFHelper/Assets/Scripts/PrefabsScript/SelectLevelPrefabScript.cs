@@ -11,7 +11,9 @@ using Path = System.IO.Path;
 public class SelectLevelPrefabScript : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
 {
     public TextMeshProUGUI levelName, size;
+    public GameObject highlighting, highlightingBackground;
     public Image background;
+    public Image line;
 
     private string _fullPath;
     private LevelListInfoElementJson _levelInfo;
@@ -32,6 +34,12 @@ public class SelectLevelPrefabScript : MonoBehaviour, IPointerClickHandler, IPoi
     public void OnPointerExit(PointerEventData eventData)
     {
         background.DOColor(new Color(1f, 1f, 1f, 10f / 255f), 0.4f).SetEase(Ease.OutExpo);
+    }
+    public void Highlight()
+    {
+        highlighting.SetActive(true);
+        line.color = new(line.color.r, line.color.g, line.color.b, 225 / 255f);
+        highlightingBackground.SetActive(true);
     }
 
     public void SetLevel(string path, long sizeInBytes, LevelListInfoElementJson info, string packId = null, int packLevelId = -1)

@@ -95,6 +95,11 @@ public class LevelSelector : MonoBehaviour
             prefabScript.SetLevel(levelPath.path, levelPath.sizeInBytes, info, packId, packLevelID);
             prefabScript.levelName.DOText(prefabScript.levelName.text, 0.5f, false).From("").SetEase(Ease.Linear).SetDelay(count / 4);
 
+            if (count == 0)
+            {
+                prefabScript.Highlight();
+            }
+
             CanvasGroup canvasGroup = obj.GetComponent<CanvasGroup>();
             canvasGroup.DOFade(1f, 0.33f).From(0f).SetEase(Ease.OutExpo).SetDelay(count / 4f);
 
