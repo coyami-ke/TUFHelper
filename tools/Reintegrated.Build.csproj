@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TUFHelper</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>False</EnableDefaultCompileItems>
+    <OutputPath>$(MSBuildThisFileDirectory)../artifacts/Reintegrated/</OutputPath>
+    <GameManagedDir Condition="'$(GameManagedDir)' == ''">D:\SteamLibrary\steamapps\common\A Dance of Fire and Ice\A Dance of Fire and Ice_Data\Managed</GameManagedDir>
+    <UnityModManagerDir Condition="'$(UnityModManagerDir)' == ''">$(GameManagedDir)/../../UnityModManager</UnityModManagerDir>
+    <SourceRoot>$(MSBuildThisFileDirectory)../Assets/TUFHelper</SourceRoot>
+    <PluginRoot>$(MSBuildThisFileDirectory)../Assets/Plugins</PluginRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(SourceRoot)\**\*.cs" />
+    <EmbeddedResource Include="$(SourceRoot)\Assets\Embedded\language.png" LogicalName="TUFHelper.language.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine" HintPath="$(GameManagedDir)\UnityEngine.dll" Private="False" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(GameManagedDir)\UnityEngine.CoreModule.dll" Private="False" />
+    <Reference Include="UnityEngine.AssetBundleModule" HintPath="$(GameManagedDir)\UnityEngine.AssetBundleModule.dll" Private="False" />
+    <Reference Include="UnityEngine.AudioModule" HintPath="$(GameManagedDir)\UnityEngine.AudioModule.dll" Private="False" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(GameManagedDir)\UnityEngine.IMGUIModule.dll" Private="False" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(GameManagedDir)\UnityEngine.ImageConversionModule.dll" Private="False" />
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(GameManagedDir)\UnityEngine.InputLegacyModule.dll" Private="False" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(GameManagedDir)\UnityEngine.TextRenderingModule.dll" Private="False" />
+    <Reference Include="UnityEngine.TextCoreFontEngineModule" HintPath="$(GameManagedDir)\UnityEngine.TextCoreFontEngineModule.dll" Private="False" />
+    <Reference Include="UnityEngine.TextCoreTextEngineModule" HintPath="$(GameManagedDir)\UnityEngine.TextCoreTextEngineModule.dll" Private="False" />
+    <Reference Include="UnityEngine.UI" HintPath="$(GameManagedDir)\UnityEngine.UI.dll" Private="False" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(GameManagedDir)\UnityEngine.UIModule.dll" Private="False" />
+    <Reference Include="UnityEngine.UnityWebRequestAudioModule" HintPath="$(GameManagedDir)\UnityEngine.UnityWebRequestAudioModule.dll" Private="False" />
+    <Reference Include="UnityEngine.UnityWebRequestModule" HintPath="$(GameManagedDir)\UnityEngine.UnityWebRequestModule.dll" Private="False" />
+    <Reference Include="UnityEngine.UnityWebRequestTextureModule" HintPath="$(GameManagedDir)\UnityEngine.UnityWebRequestTextureModule.dll" Private="False" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(GameManagedDir)\Unity.TextMeshPro.dll" Private="False" />
+    <Reference Include="Assembly-CSharp" HintPath="$(GameManagedDir)\Assembly-CSharp.dll" Private="False" />
+    <Reference Include="Assembly-CSharp-firstpass" HintPath="$(GameManagedDir)\Assembly-CSharp-firstpass.dll" Private="False" />
+    <Reference Include="DOTween" HintPath="$(GameManagedDir)\DOTween.dll" Private="False" />
+    <Reference Include="DOTweenPro" HintPath="$(GameManagedDir)\DOTweenPro.dll" Private="False" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(GameManagedDir)\Newtonsoft.Json.dll" Private="False" />
+    <Reference Include="RDTools" HintPath="$(GameManagedDir)\RDTools.dll" Private="False" />
+    <Reference Include="System.Security" HintPath="$(GameManagedDir)\System.Security.dll" Private="False" />
+    <Reference Include="UnityModManager" HintPath="$(UnityModManagerDir)\UnityModManager.dll" Private="False" />
+    <Reference Include="0Harmony" HintPath="$(UnityModManagerDir)\0Harmony.dll" Private="False" />
+    <Reference Include="CommunityToolkit.Mvvm" HintPath="$(PluginRoot)\CommunityToolkit.Mvvm\netstandard2.0\netstandard2.0\CommunityToolkit.Mvvm.dll" Private="False" />
+    <Reference Include="Microsoft.Bcl.Numerics" HintPath="$(PluginRoot)\NVorbis\Microsoft.Bcl.Numerics.dll" Private="False" />
+    <Analyzer Include="$(PluginRoot)\CommunityToolkit.Mvvm\roslyn4.3\cs\CommunityToolkit.Mvvm.SourceGenerators.dll" />
+  </ItemGroup>
+</Project>

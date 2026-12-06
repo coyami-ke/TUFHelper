@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net9.0</TargetFramework><OutputType>Exe</OutputType><EnableDefaultCompileItems>false</EnableDefaultCompileItems><NoWarn>CS1998</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" /><Compile Include="UnityStubs.cs" />
+    <Compile Include="../../Assets/TUFHelper/Assets/Scripts/LevelLlist/DiffSlider.cs" />
+    <Compile Include="../../Assets/TUFHelper/Assets/Scripts/LevelLlist/DiffSliderPGU.cs" />
+    <Compile Include="../../Assets/TUFHelper/Assets/Scripts/LevelLlist/DiffSliderQuantum.cs" />
+    <Compile Include="../../Assets/TUFHelper/ModScripts/Multiplayer/MultiplayerSliderLifecycle.cs" />
+  </ItemGroup>
+</Project>

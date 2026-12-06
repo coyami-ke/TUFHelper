@@ -70,3 +70,12 @@ crashlytics-build.properties
 /[Aa]ssets/AMHSettings/Logs.meta
 /[Pp]ackages/adofai
 /Assets/ThunderKitSettings/Logs
+
+# Local multiplayer build and verification
+/artifacts/
+/tools/**/bin/
+/tools/**/obj/
+!/tools/Reintegrated.Build.csproj
+!/tools/Multiplayer.Tests/*.csproj
+!/tools/Presentation.Tests/*.csproj
+!/tools/NativeSlider.Tests/*.csproj

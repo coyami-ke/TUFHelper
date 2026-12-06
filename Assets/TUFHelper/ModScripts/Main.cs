@@ -58,7 +58,7 @@ namespace TUFHelper
 
             string legacyAssetsFolder = Path.Combine(modEntry.Path, "assets");
             string platformAssetsFolder = Path.Combine(modEntry.Path, platformSuffix);
-            string bundleFolder = HasBundles(legacyAssetsFolder) ? legacyAssetsFolder : platformAssetsFolder;
+            string bundleFolder = HasBundles(platformAssetsFolder) ? platformAssetsFolder : legacyAssetsFolder;
             string assetsPath = Path.Combine(bundleFolder, "tuf_assets.bundle");
             string scenesPath = Path.Combine(bundleFolder, "tuf_scenes.bundle");
 
@@ -68,6 +68,7 @@ namespace TUFHelper
                 return;
             }
 
+            Logger.Log($"AssetBundle source: {Path.GetFullPath(bundleFolder)}");
             assets = AssetBundle.LoadFromFile(assetsPath);
             scenes = AssetBundle.LoadFromFile(scenesPath);
 
